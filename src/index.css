@@ -1,0 +1,358 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --animate-skeleton: skeleton 2s -1s infinite linear;
+    /* Pulso de 1.6s de la guía. base.html prohíbe el shimmer que barre de
+       izquierda a derecha, así que el esqueleto de coss ui se repinta con esto. */
+    --animate-sk: sk 1.6s ease-in-out infinite;
+    --animate-caret-blink: 1s ease-out infinite caret-blink;
+    --animate-toast-success-odd: toast-success-odd 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+    --animate-toast-success-even: toast-success-even 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+    --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+    --animate-toast-error-even: toast-error-even 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+    --font-heading: 'Inter', sans-serif;
+    --font-mono: 'Inter', sans-serif;
+    --font-sans: 'Inter', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar: var(--sidebar);
+    --color-code-highlight: var(--code-highlight);
+    --code-foreground: var(--code-foreground);
+    --color-code: var(--code);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-ring: var(--ring);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-input: var(--input);
+    --color-foreground: var(--foreground);
+    --color-destructive: var(--destructive);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-border: var(--border);
+    --color-background: var(--background);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-warning: var(--warning);
+    --color-success-foreground: var(--success-foreground);
+    --color-success: var(--success);
+    --color-info-foreground: var(--info-foreground);
+    --color-info: var(--info);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-brand: var(--brand);
+    --color-brand-logo-ref: var(--brand-logo-ref);
+    --color-hair: var(--hair);
+    --color-skeleton: var(--skeleton);
+    /* Hover, pulsado y texto-encima-del-relleno. base.html los declara para los
+       cinco roles; sin estos mapeos no existen como clase de Tailwind. */
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-active: var(--primary-active);
+    --color-secondary-hover: var(--secondary-hover);
+    --color-ghost-hover: var(--ghost-hover);
+    --color-destructive-hover: var(--destructive-hover);
+    --color-destructive-on: var(--destructive-on);
+    --color-warning-hover: var(--warning-hover);
+    --color-warning-on: var(--warning-on);
+    --color-success-hover: var(--success-hover);
+    --color-success-on: var(--success-on);
+    --color-info-hover: var(--info-hover);
+    --color-info-on: var(--info-on);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+  @keyframes skeleton {
+  to {
+    background-position: -200% 0;
+        }
+    }
+  @keyframes sk {
+  0%, 100% {
+    opacity: 1;
+        }
+  50% {
+    opacity: 0.45;
+        }
+    }
+  @keyframes caret-blink {
+  0%, 70%, to {
+    opacity: 1;
+        }
+  20%, 50% {
+    opacity: 0;
+        }
+    }
+  @keyframes toast-success-odd {
+  0% {
+    scale: 1;
+        }
+  30% {
+    scale: 1.025;
+        }
+  60% {
+    scale: 0.99;
+        }
+  100% {
+    scale: 1;
+        }
+    }
+  @keyframes toast-error-odd {
+  0% {
+    translate: 0 0;
+        }
+  25% {
+    translate: -3px 0;
+        }
+  50% {
+    translate: 3px 0;
+        }
+  75% {
+    translate: -3px 0;
+        }
+  100% {
+    translate: 0 0;
+        }
+    }
+  @keyframes toast-success-even {
+  0% {
+    scale: 1;
+        }
+  30% {
+    scale: 1.025;
+        }
+  60% {
+    scale: 0.99;
+        }
+  100% {
+    scale: 1;
+        }
+    }
+  @keyframes toast-error-even {
+  0% {
+    translate: 0 0;
+        }
+  25% {
+    translate: -3px 0;
+        }
+  50% {
+    translate: 3px 0;
+        }
+  75% {
+    translate: -3px 0;
+        }
+  100% {
+    translate: 0 0;
+        }
+    }
+}
+
+:root {
+    /* ===== zolug · tema claro — paleta violeta medida de Plasma, WCAG AA ===== */
+    --background: #f0edf5;
+    --foreground: #14121c;
+    --card: #f8f6fb;
+    --card-foreground: #14121c;
+    --popover: #ffffff;
+    --popover-foreground: #14121c;
+
+    --primary: #5a58c2;
+    --primary-hover: #4a48a8;
+    --primary-active: #3d3b8c;
+    --primary-foreground: #ffffff;
+    --secondary: --alpha(var(--color-black) / 4%);
+    --secondary-hover: --alpha(var(--color-black) / 8%);
+    --secondary-foreground: #14121c;
+    --muted: --alpha(var(--color-black) / 4%);
+    --muted-foreground: #605c6b;
+    --accent: --alpha(var(--color-black) / 4%);
+    --accent-foreground: #14121c;
+    --ghost-hover: --alpha(var(--color-black) / 5%);
+
+    /* Estados apagados. Ratios contra --background (#f0edf5), el peor fondo claro.
+       -foreground = el estado usado como TEXTO sobre fondo de página.
+       -on         = el texto que va ENCIMA del relleno. */
+    --destructive: #9c4147;
+    --destructive-hover: #7d3338;
+    --destructive-foreground: #9c4147;  /* 5.56:1 · AA */
+    --destructive-on: #ffffff;          /* 6.44:1 · AA */
+    --warning: #8a6420;
+    --warning-hover: #6e4f19;
+    --warning-foreground: #8a6420;      /* 4.62:1 · AA */
+    --warning-on: #ffffff;              /* 5.35:1 · AA */
+    --success: #3d7a5e;                 /* relleno; como texto da 4.38:1 y NO llega a AA */
+    --success-hover: #30614b;
+    --success-foreground: #30614b;      /* 6.18:1 · AA — desviación deliberada */
+    --success-on: #ffffff;              /* 5.07:1 · AA */
+    --info: #41649c;
+    --info-hover: #34507d;
+    --info-foreground: #41649c;         /* 5.14:1 · AA */
+    --info-on: #ffffff;
+
+    --border: --alpha(var(--color-black) / 8%);
+    --input: --alpha(var(--color-black) / 10%);
+    --ring: #5a58c2;
+
+    /* Extensiones propias de zolug */
+    --brand: #5a58c2;                   /* acento como texto/icono · 5.02:1 · AA */
+    --brand-logo-ref: #955dcd;          /* color real del logo — NO AA como texto */
+    --hair: --alpha(var(--color-black) / 5%);
+    --skeleton: --alpha(var(--color-black) / 7%);
+
+    --chart-1: #5a58c2;
+    --chart-2: #3d7a5e;
+    --chart-3: #8a6420;
+    --chart-4: #41649c;
+    --chart-5: #9c4147;
+    --code: #ffffff;
+    --code-foreground: var(--foreground);
+    --code-highlight: --alpha(var(--color-black) / 4%);
+    --radius: 0.625rem;
+
+    --sidebar: #f8f6fb;
+    --sidebar-foreground: #605c6b;
+    --sidebar-primary: #5a58c2;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: --alpha(var(--color-black) / 4%);
+    --sidebar-accent-foreground: #14121c;
+    --sidebar-border: --alpha(var(--color-black) / 6%);
+    --sidebar-ring: #5a58c2;
+
+    /* Interletraje. No se registran en @theme para no pisar el tracking-tight
+       de Tailwind (−0.025em), que no es el de la guía: se usan como var(). */
+    --ls-tight: -0.02em;
+    --ls-snug: -0.01em;
+    --ls-label: 0.05em;
+}
+
+.dark {
+    /* ===== zolug · tema oscuro — medido de la aplicación Plasma ===== */
+    --background: #0d0c13;
+    --foreground: #ffffff;
+    --card: #14121c;
+    --card-foreground: #ffffff;
+    --popover: #1a1922;
+    --popover-foreground: #ffffff;
+
+    --primary: #5a58c2;
+    --primary-hover: #6b69d0;
+    --primary-active: #4f4db0;
+    --primary-foreground: #ffffff;
+    --secondary: --alpha(var(--color-white) / 4%);
+    --secondary-hover: --alpha(var(--color-white) / 8%);
+    --secondary-foreground: #ffffff;
+    --muted: --alpha(var(--color-white) / 4%);
+    --muted-foreground: #a2a9ad;
+    --accent: --alpha(var(--color-white) / 4%);
+    --accent-foreground: #ffffff;
+    --ghost-hover: --alpha(var(--color-white) / 6%);
+
+    /* Estados apagados. Ratios contra --popover (#1a1922), el peor fondo oscuro.
+       En oscuro el propio relleno cumple AA como texto, así que -foreground repite el valor. */
+    --destructive: #d9757a;
+    --destructive-hover: #e88f94;
+    --destructive-foreground: #d9757a;  /* 5.62:1 · AA */
+    --destructive-on: #0d0c13;          /* 6.28:1 · AA */
+    --warning: #c99a4e;
+    --warning-hover: #dbb06a;
+    --warning-foreground: #c99a4e;      /* 6.81:1 · AA */
+    --warning-on: #0d0c13;              /* 7.61:1 · AA */
+    --success: #6fae8e;
+    --success-hover: #8bc4a6;
+    --success-foreground: #6fae8e;      /* 6.73:1 · AA */
+    --success-on: #0d0c13;              /* 7.53:1 · AA */
+    --info: #7b9fd4;
+    --info-hover: #98b6e2;
+    --info-foreground: #7b9fd4;         /* 6.43:1 · AA */
+    --info-on: #0d0c13;                 /* 7.18:1 · AA */
+
+    --border: --alpha(var(--color-white) / 6%);
+    --input: --alpha(var(--color-white) / 8%);
+    --ring: #7474ef;
+
+    --brand: #7474ef;                   /* 4.55:1 · AA */
+    --brand-logo-ref: #955dcd;
+    --hair: --alpha(var(--color-white) / 4%);
+    --skeleton: --alpha(var(--color-white) / 7%);
+
+    --chart-1: #7474ef;
+    --chart-2: #6fae8e;
+    --chart-3: #c99a4e;
+    --chart-4: #7b9fd4;
+    --chart-5: #d9757a;
+    --code: #14121c;
+    --code-foreground: var(--foreground);
+    --code-highlight: --alpha(var(--color-white) / 4%);
+
+    --sidebar: #14121c;
+    --sidebar-foreground: #a2a9ad;
+    --sidebar-primary: #5a58c2;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: --alpha(var(--color-white) / 4%);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: --alpha(var(--color-white) / 5%);
+    --sidebar-ring: #7474ef;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  code, kbd, samp, pre {
+    font-family: var(--font-mono);
+    }
+  html {
+    @apply font-sans font-mono;
+    }
+}
+/* Esqueleto de coss ui repintado con los valores de la guía: relleno --skeleton y
+   pulso de 1.6s. base.html prohíbe el degradado en movimiento que trae por defecto.
+   Va como regla de dos clases (0,2,0) y no como utilidad: `animate-none` no gana a
+   `animate-skeleton` —tailwind-merge no las ve en conflicto y el orden del CSS decide. */
+[data-slot="skeleton"].sk-zolug {
+  background: var(--skeleton);
+  animation: sk 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="skeleton"].sk-zolug {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+/* Destello de confirmación al registrar una fila nueva en el modal de dominio.
+   Es feedback de éxito puntual, no un estado de carga: no choca con la regla
+   del esqueleto. Del mockup original: 1.3s desde --brand al 22%. */
+@keyframes destello {
+  from { background-color: color-mix(in srgb, var(--brand) 22%, transparent); }
+  to   { background-color: transparent; }
+}
+
+/* Entrada de pantalla del módulo auth — del mockup original: .25s con 6px de subida. */
+@keyframes fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}

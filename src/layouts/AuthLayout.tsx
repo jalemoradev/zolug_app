@@ -1,10 +1,10 @@
 import { Outlet } from 'react-router-dom';
 
-/** Layout de las pantallas públicas (login): contenido centrado. */
+/**
+ * Layout de las pantallas públicas (login). Es un passthrough a pantalla
+ * completa: el propio `LoginScreen` dibuja el split (rail + formulario + marca)
+ * y fuerza el tema oscuro mientras está montado.
+ */
 export function AuthLayout() {
-  return (
-    <div className="flex min-h-svh items-center justify-center bg-background px-4">
-      <Outlet />
-    </div>
-  );
+  return <Outlet />;
 }

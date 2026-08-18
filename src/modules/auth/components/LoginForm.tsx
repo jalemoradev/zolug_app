@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Eye, EyeOff, Lock, User } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
-import { Field, FieldLabel, FieldError } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { useLogin } from '@/modules/auth/hooks/useLogin';
+import { BotonPrimario, CAMPO, CAMPO_INPUT } from '@/modules/auth/components/auth-parts';
 
 const schema = z.object({
   username: z.string().min(1, 'Escriba su usuario.'),
@@ -13,8 +17,14 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
+/**
+ * Formulario de inicio de sesión. Visual portado de zolug_moc (campos con icono,
+ * ojo para mostrar/ocultar, botón claro), pero cableado al API real vía `useLogin`
+ * — no al envío simulado del mockup.
+ */
 export function LoginForm() {
   const login = useLogin();
+  const [visible, setVisible] = useState(false);
   const {
     register,
     handleSubmit,
@@ -27,33 +37,68 @@ export function LoginForm() {
   const onSubmit = (values: FormValues) => login.mutate(values);
 
   return (
-    <form className="grid gap-4" noValidate onSubmit={handleSubmit(onSubmit)}>
-      <Field>
-        <FieldLabel htmlFor="username">Usuario</FieldLabel>
-        <Input
-          id="username"
-          autoComplete="username"
-          autoFocus
-          {...register('username')}
-        />
+    <form noValidate onSubmit={handleSubmit(onSubmit)}>
+      <Field className="mb-[18px] w-full gap-2">
+        <FieldLabel className="font-medium text-base" htmlFor="username">
+          Usuario
+        </FieldLabel>
+        <InputGroup className={CAMPO}>
+          <InputGroupAddon className="ps-[13px] text-muted-foreground">
+            <User className="size-[18px]" />
+          </InputGroupAddon>
+          <InputGroupInput
+            autoComplete="username"
+            autoFocus
+            className={CAMPO_INPUT}
+            id="username"
+            placeholder="su.usuario"
+            {...register('username')}
+          />
+        </InputGroup>
         {errors.username ? <FieldError match>{errors.username.message}</FieldError> : null}
       </Field>
 
-      <Field>
-        <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-        <Input id="password" type="password" autoComplete="current-password" {...register('password')} />
+      <Field className="mb-[18px] w-full gap-2">
+        <FieldLabel className="font-medium text-base" htmlFor="password">
+          Contraseña
+        </FieldLabel>
+        <InputGroup className={CAMPO}>
+          <InputGroupAddon className="ps-[13px] text-muted-foreground">
+            <Lock className="size-[18px]" />
+          </InputGroupAddon>
+          <InputGroupInput
+            autoComplete="current-password"
+            className={CAMPO_INPUT}
+            id="password"
+            placeholder="••••••••"
+            type={visible ? 'text' : 'password'}
+            {...register('password')}
+          />
+          <InputGroupAddon align="inline-end">
+            <Button
+              aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              className="size-[34px] rounded-lg text-muted-foreground hover:text-foreground sm:size-[34px]"
+              onClick={() => setVisible((v) => !v)}
+              size="icon"
+              type="button"
+              variant="ghost"
+            >
+              {visible ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+            </Button>
+          </InputGroupAddon>
+        </InputGroup>
         {errors.password ? <FieldError match>{errors.password.message}</FieldError> : null}
       </Field>
 
       {login.isError ? (
-        <p className="text-destructive text-sm" role="alert">
+        <div className="-mt-1.5 mb-3 text-base text-destructive-foreground" role="alert">
           Usuario o contraseña incorrectos.
-        </p>
+        </div>
       ) : null}
 
-      <Button type="submit" disabled={login.isPending}>
-        {login.isPending ? 'Ingresando…' : 'Ingresar'}
-      </Button>
+      <BotonPrimario cargando={login.isPending} type="submit">
+        {login.isPending ? 'Entrando…' : 'Iniciar sesión'}
+      </BotonPrimario>
     </form>
   );
 }

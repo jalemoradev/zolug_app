@@ -6,7 +6,6 @@ import {
   Briefcase,
   Check,
   CreditCard,
-  Info,
   Play,
   User,
   Users,
@@ -19,7 +18,9 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { PanelDerecho } from "@/modules/buscar/components/PanelDerecho";
 import {
-  ACCIONES,
+  ACCIONES_CREDITO,
+  ACCIONES_PERSONA,
+  type Accion,
   type AccionKey,
   type PersonaContacto,
 } from "@/modules/buscar/data/acciones";
@@ -33,6 +34,47 @@ import {
 
 /** Rótulo de sección: 14px / 500 / versalitas, como el resto del sistema. */
 const ROTULO = "font-medium text-muted-foreground text-sm uppercase tracking-[var(--ls-label)]";
+
+/** Botón de acción (icono), compartido por las pestañas de persona y el footer. */
+function BotonAccion({
+  accion,
+  activo,
+  onClick,
+}: {
+  accion: Accion;
+  activo: boolean;
+  onClick: () => void;
+}): React.ReactElement {
+  const Icono = accion.icon;
+  return (
+    <Button
+      aria-label={accion.label}
+      aria-pressed={activo}
+      className={cn(
+        "flex-none",
+        activo && "bg-brand/15 text-brand hover:bg-brand/15 hover:text-brand",
+      )}
+      onClick={onClick}
+      size="icon"
+      title={accion.label}
+      variant="secondary"
+    >
+      <Icono />
+    </Button>
+  );
+}
+
+/** KPI de saldo del footer: rótulo pequeño arriba y el monto grande, en un cuadro. */
+function BalanceBox({ etiqueta, valor }: { etiqueta: string; valor: string }): React.ReactElement {
+  return (
+    <div className="flex flex-none flex-col justify-center rounded-lg border border-border px-3.5 py-1.5">
+      <span className="text-[11px] uppercase leading-tight tracking-[var(--ls-label)] text-muted-foreground">
+        {etiqueta}
+      </span>
+      <span className="font-semibold text-lg leading-tight tabular-nums">{valor}</span>
+    </div>
+  );
+}
 
 /** Vista del panel izquierdo: el crédito, el titular o UN codeudor concreto. */
 type Vista = "credito" | "titular" | `codeudor-${number}`;
@@ -48,9 +90,6 @@ const VISTAS_FIJAS: OpcionVista[] = [
   { icon: CreditCard, key: "credito", label: "Crédito" },
   { icon: User, key: "titular", label: "Titular" },
 ];
-
-/** Las acciones del footer, partidas por grupo para separarlas visualmente. */
-const GRUPOS = [1, 2, 3, 4].map((g) => ACCIONES.filter((a) => a.grupo === g));
 
 /**
  * Ficha del crédito a pantalla completa, en tres zonas: a la izquierda la
@@ -87,6 +126,12 @@ export function Credito(): React.ReactElement {
   const personaActiva: PersonaContacto = codeudorActivo
     ? { nombre: codeudorActivo.nombre, rol: "Codeudor" }
     : { nombre: credito?.titular.nombre ?? "Marta Lucía Restrepo Ossa", rol: "Titular" };
+
+  /* Saldos del crédito para los KPIs del footer: los mismos valores de la ficha
+     (`balances`), destacados en dos cuadros. */
+  const filasCredito = infoCredito(credito);
+  const saldoDe = (etiqueta: string): string =>
+    filasCredito.find((f) => f.etiqueta === etiqueta)?.valor ?? "—";
 
   /** Un segundo clic sobre la acción activa la cierra. */
   function elegir(key: AccionKey): void {
@@ -179,7 +224,7 @@ export function Credito(): React.ReactElement {
             </Popover>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="@container min-h-0 flex-1 overflow-y-auto">
             {codeudorActivo ? (
               <>
                 {/* Banda con el nombre del codeudor elegido, y su ficha debajo. */}
@@ -197,48 +242,31 @@ export function Credito(): React.ReactElement {
           </div>
         </aside>
 
-        {/* DERECHA — contenido de la acción seleccionada, a ras como la izquierda. */}
+        {/* DERECHA — información de la PERSONA. Su cabecera (segundo header) lleva
+            fijas las acciones de la persona activa; debajo, la elegida. */}
         <section className="flex min-w-0 flex-1 flex-col overflow-hidden bg-card">
-          <PanelDerecho persona={personaActiva} seleccion={seleccion} />
+          <div className="flex h-[60px] flex-none items-center justify-end gap-2.5 overflow-x-auto border-border border-b px-4">
+            {ACCIONES_PERSONA.map((a) => (
+              <BotonAccion
+                accion={a}
+                activo={seleccion === a.key}
+                key={a.key}
+                onClick={() => elegir(a.key)}
+              />
+            ))}
+          </div>
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <PanelDerecho persona={personaActiva} seleccion={seleccion} />
+          </div>
         </section>
       </div>
 
-      {/* FOOTER — acciones repartidas por grupos, con el transporte a la derecha.
-          Pulsar una acción la selecciona. */}
+      {/* FOOTER — a la izquierda el transporte de la llamada; a la derecha los
+          saldos del crédito y sus acciones. Pulsar una acción la selecciona. */}
       <footer className="flex-none border-border border-t bg-card">
         <div className="flex items-center justify-between gap-4 overflow-x-auto px-4 py-2.5">
-          {GRUPOS.map((grupo) => (
-            <div className="flex flex-none items-center gap-3" key={grupo[0].grupo}>
-              {grupo.map((a) => {
-                const activo = seleccion === a.key;
-                const Icono = a.icon;
-                return (
-                  <Button
-                    aria-label={a.label}
-                    aria-pressed={activo}
-                    className={cn(
-                      "flex-none",
-                      activo && "bg-brand/15 text-brand hover:bg-brand/15 hover:text-brand",
-                    )}
-                    key={a.key}
-                    onClick={() => elegir(a.key)}
-                    size="icon"
-                    title={a.label}
-                    variant="secondary"
-                  >
-                    <Icono />
-                  </Button>
-                );
-              })}
-            </div>
-          ))}
-
-          {/* Cronómetro de la llamada + control de transporte, más ancho. */}
+          {/* Control de transporte + cronómetro a su derecha. */}
           <div className="flex flex-none items-center gap-3">
-            <span className="flex items-center gap-2 text-muted-foreground text-sm">
-              <Info className="size-4" />
-              <span className="tabular-nums">00:00</span>
-            </span>
             <Button
               aria-label="Iniciar llamada"
               className="w-20"
@@ -248,6 +276,23 @@ export function Credito(): React.ReactElement {
             >
               <Play />
             </Button>
+            <span className="text-muted-foreground text-sm tabular-nums">00:00</span>
+          </div>
+
+          {/* Acciones del crédito + saldos destacados a su derecha. */}
+          <div className="flex flex-none items-center gap-3">
+            <div className="flex flex-none items-center gap-3">
+              {ACCIONES_CREDITO.map((a) => (
+                <BotonAccion
+                  accion={a}
+                  activo={seleccion === a.key}
+                  key={a.key}
+                  onClick={() => elegir(a.key)}
+                />
+              ))}
+            </div>
+            <BalanceBox etiqueta="Saldo capital" valor={saldoDe("Saldo capital")} />
+            <BalanceBox etiqueta="Saldo total" valor={saldoDe("Saldo total")} />
           </div>
         </div>
       </footer>
@@ -255,19 +300,20 @@ export function Credito(): React.ReactElement {
   );
 }
 
-/** Lista de campos etiqueta/valor, a ras y con divisores hairline. */
+/**
+ * Campos del crédito/persona en grilla: rótulo pequeño arriba y el valor debajo.
+ * Dos columnas y, cuando el panel es ancho (container query), tres — así no
+ * queda el hueco central de la disposición etiqueta-izquierda/valor-derecha.
+ */
 function FilasInfo({ filas }: { filas: CampoCredito[] }): React.ReactElement {
   return (
-    <dl>
+    <dl className="grid grid-cols-2 gap-x-5 gap-y-4 px-4 py-4 @lg:grid-cols-3">
       {filas.map((f) => (
-        <div
-          className="flex items-start justify-between gap-4 border-hair border-b px-4 py-2.5"
-          key={f.etiqueta}
-        >
-          <dt className="flex-none pt-px text-muted-foreground text-sm">{f.etiqueta}</dt>
+        <div className="min-w-0" key={f.etiqueta}>
+          <dt className="truncate text-muted-foreground text-sm leading-tight">{f.etiqueta}</dt>
           <dd
             className={cn(
-              "m-0 max-w-[62%] text-right font-medium text-sm [overflow-wrap:anywhere]",
+              "m-0 mt-0.5 font-medium text-sm leading-snug [overflow-wrap:anywhere]",
               f.numerica && "tabular-nums",
             )}
           >

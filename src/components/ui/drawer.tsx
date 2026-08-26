@@ -144,6 +144,7 @@ export function DrawerPopup({
   variant = "default",
   showBar = false,
   portalProps,
+  backdropClassName,
   ...props
 }: DrawerPrimitive.Popup.Props & {
   showCloseButton?: boolean;
@@ -151,13 +152,15 @@ export function DrawerPopup({
   variant?: "default" | "straight" | "inset";
   showBar?: boolean;
   portalProps?: DrawerPrimitive.Portal.Props;
+  /** Ajusta el fondo (opacidad/blur) sin cambiar el default global. */
+  backdropClassName?: string;
 }): React.ReactElement {
   const { position: contextPosition } = useContext(DrawerContext);
   const position = positionProp ?? contextPosition;
 
   return (
     <DrawerPortal {...portalProps}>
-      <DrawerBackdrop />
+      <DrawerBackdrop className={backdropClassName} />
       <DrawerViewport position={position} variant={variant}>
         <DrawerPrimitive.Popup
           className={cn(

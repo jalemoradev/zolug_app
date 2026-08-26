@@ -1,10 +1,10 @@
 import type { PersonaContacto } from "@/modules/buscar/data/acciones";
 
 /**
- * Situación de la persona activa: propiedades, salud y trabajo. Como los
- * teléfonos y correos, estos registros pertenecen a UNA persona (client_id),
- * no al crédito: espejo de `client_properties`, `client_health` (del ER; aún
- * sin migrar en BD) y `client_jobs`.
+ * Situación de la persona activa: propiedades, residencias, salud y trabajo.
+ * Como los teléfonos y correos, estos registros pertenecen a UNA persona
+ * (client_id), no al crédito: espejo de `client_properties`,
+ * `client_residences`, `clients.health_*` y `client_jobs`.
  */
 
 /* ── propiedades (muestra — espejo de `client_properties`) ───────────────── */
@@ -55,6 +55,62 @@ const PROPIEDADES_CODEUDOR: Propiedad[] = [
 /** Propiedades de la persona activa. */
 export function propiedadesDe(rol: PersonaContacto["rol"]): Propiedad[] {
   return rol === "Codeudor" ? PROPIEDADES_CODEUDOR : PROPIEDADES_TITULAR;
+}
+
+/* ── residencias (muestra — espejo de `client_residences`) ───────────────── */
+
+/**
+ * Residencia de la persona (dónde vive). Distinta de las propiedades (bienes
+ * que posee): es su histórico residencial. `esVigente` = `is_current` (una sola
+ * vigente por persona); `enExterior` = `is_abroad` (sin ubicación nacional, solo
+ * descripción — departamento/ciudad/barrio/dirección quedan vacíos).
+ */
+export interface Residencia {
+  direccion: string;
+  barrio: string;
+  ciudad: string;
+  departamento: string;
+  descripcion: string;
+  esVigente: boolean;
+  enExterior: boolean;
+}
+
+const RESIDENCIAS_TITULAR: Residencia[] = [
+  {
+    barrio: "Laureles",
+    ciudad: "Medellín",
+    departamento: "Antioquia",
+    descripcion: "Vive con su familia; residencia actual.",
+    direccion: "Cra 76 # 33-21, apto 502",
+    enExterior: false,
+    esVigente: true,
+  },
+  {
+    barrio: "Estadio",
+    ciudad: "Medellín",
+    departamento: "Antioquia",
+    descripcion: "Residencia anterior, hasta 2022.",
+    direccion: "Cll 45 # 80-12",
+    enExterior: false,
+    esVigente: false,
+  },
+];
+
+const RESIDENCIAS_CODEUDOR: Residencia[] = [
+  {
+    barrio: "",
+    ciudad: "",
+    departamento: "",
+    descripcion: "Reside en Madrid, España desde 2023.",
+    direccion: "",
+    enExterior: true,
+    esVigente: true,
+  },
+];
+
+/** Residencias de la persona activa, la vigente primero. */
+export function residenciasDe(rol: PersonaContacto["rol"]): Residencia[] {
+  return rol === "Codeudor" ? RESIDENCIAS_CODEUDOR : RESIDENCIAS_TITULAR;
 }
 
 /* ── salud (muestra — espejo de `clients.health_*`) ──────────────────────── */

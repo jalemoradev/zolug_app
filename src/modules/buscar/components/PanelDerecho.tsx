@@ -10,6 +10,7 @@ import {
   HeartPulse,
   House,
   Mail,
+  MapPin,
   MessageSquare,
   MousePointerClick,
   Phone,
@@ -22,6 +23,18 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Select,
@@ -30,6 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
@@ -51,9 +65,11 @@ import {
 import { ESTADOS, subestadosDe } from "@/modules/buscar/data/estados";
 import {
   propiedadesDe,
+  residenciasDe,
   saludDe,
   trabajosDe,
   type AfiliacionSalud,
+  type Residencia,
   type Trabajo,
 } from "@/modules/buscar/data/persona";
 
@@ -82,6 +98,7 @@ export function PanelDerecho({
   if (seleccion === "pago") return <PanelPago />;
   if (seleccion === "recordatorio") return <PanelRecordatorio />;
   if (seleccion === "propiedades") return <PanelPropiedades persona={persona} />;
+  if (seleccion === "residencias") return <PanelResidencias persona={persona} />;
   if (seleccion === "eps") return <PanelEps persona={persona} />;
   if (seleccion === "trabajo") return <PanelTrabajo persona={persona} />;
   if (seleccion === "estado") return <PanelEstado />;
@@ -202,33 +219,74 @@ function FlagsContacto({
   );
 }
 
+/**
+ * Alta de un registro en un drawer lateral derecho. El `＋` de la cabecera es el
+ * disparador; el formulario va en el cuerpo y las acciones (Cancelar/confirmar)
+ * en el pie. Reemplaza al antiguo formulario desplegable dentro del panel.
+ */
+function DrawerAlta({
+  etiqueta,
+  titulo,
+  descripcion,
+  confirmar = "Crear",
+  children,
+}: {
+  /** Texto accesible del botón `＋` que abre el drawer. */
+  etiqueta: string;
+  titulo: string;
+  descripcion?: string;
+  confirmar?: string;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <Drawer position="right">
+      <DrawerTrigger
+        render={
+          <Button aria-label={etiqueta} size="icon-sm" title={etiqueta} variant="outline">
+            <Plus />
+          </Button>
+        }
+      />
+      <DrawerPopup
+        backdropClassName="bg-black/10 backdrop-blur-none"
+        position="right"
+      >
+        <DrawerHeader>
+          <DrawerTitle>{titulo}</DrawerTitle>
+          {descripcion ? <DrawerDescription>{descripcion}</DrawerDescription> : null}
+        </DrawerHeader>
+        <DrawerPanel>{children}</DrawerPanel>
+        <DrawerFooter>
+          <DrawerClose render={<Button variant="outline">Cancelar</Button>} />
+          <Button>{confirmar}</Button>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
+  );
+}
+
 /* ── llamar: Lista telefónica de la persona activa ───────────────────────── */
 
 function PanelLlamar({ persona }: { persona: PersonaContacto }): React.ReactElement {
   const [abierto, setAbierto] = useState<number | null>(0);
-  const [creando, setCreando] = useState(false);
   const telefonos = telefonosDe(persona.rol);
 
   return (
     <PanelSeccion
       accion={
-        <Button
-          aria-label={creando ? "Cerrar formulario" : "Agregar teléfono"}
-          onClick={() => setCreando((v) => !v)}
-          size="icon-sm"
-          title={creando ? "Cerrar formulario" : "Agregar teléfono"}
-          variant={creando ? "secondary" : "outline"}
+        <DrawerAlta
+          descripcion={`Nuevo teléfono para ${persona.nombre}`}
+          etiqueta="Agregar teléfono"
+          titulo="Agregar teléfono"
         >
-          <Plus className={cn("transition-transform", creando && "rotate-45")} />
-        </Button>
+          <FormularioTelefono />
+        </DrawerAlta>
       }
       icon={Phone}
       persona={persona}
       pie={<Paginador />}
       titulo="Lista telefónica"
     >
-      {creando ? <FormularioTelefono /> : null}
-
       {telefonos.map((t, i) => (
         <ItemAcordeon
           abierto={abierto === i}
@@ -275,10 +333,10 @@ function CabeceraTelefono({ telefono }: { telefono: Telefono }): React.ReactElem
   );
 }
 
-/** Formulario de alta de teléfono (solo visual). */
+/** Campos de alta de teléfono (solo visual). El botón Crear vive en el drawer. */
 function FormularioTelefono(): React.ReactElement {
   return (
-    <div className="grid gap-3 border-hair border-b bg-muted/40 px-4 py-4">
+    <div className="grid gap-4">
       <label className="grid gap-1.5">
         <span className="font-medium text-muted-foreground text-sm">Teléfono</span>
         <InputGroup>
@@ -309,8 +367,6 @@ function FormularioTelefono(): React.ReactElement {
         <span className="font-medium text-muted-foreground text-sm">Descripción</span>
         <Textarea placeholder="Detalle del teléfono…" />
       </label>
-
-      <Button className="w-full">Crear</Button>
     </div>
   );
 }
@@ -390,35 +446,26 @@ function PanelCorreo({ persona }: { persona: PersonaContacto }): React.ReactElem
 
 function PanelNota(): React.ReactElement {
   const [abierto, setAbierto] = useState<number | null>(0);
-  const [creando, setCreando] = useState(false);
 
   return (
     <PanelSeccion
       accion={
-        <Button
-          aria-label={creando ? "Cerrar formulario" : "Agregar nota"}
-          onClick={() => setCreando((v) => !v)}
-          size="icon-sm"
-          title={creando ? "Cerrar formulario" : "Agregar nota"}
-          variant={creando ? "secondary" : "outline"}
+        <DrawerAlta
+          confirmar="Guardar nota"
+          descripcion="Nueva gestión del crédito"
+          etiqueta="Agregar nota"
+          titulo="Agregar gestión"
         >
-          <Plus className={cn("transition-transform", creando && "rotate-45")} />
-        </Button>
+          <label className="grid gap-1.5">
+            <span className="font-medium text-muted-foreground text-sm">Nota</span>
+            <Textarea placeholder="Escribe la gestión…" />
+          </label>
+        </DrawerAlta>
       }
       icon={SquarePen}
       pie={<Paginador />}
       titulo="Gestiones"
     >
-      {creando ? (
-        <div className="grid gap-3 border-hair border-b bg-muted/40 px-4 py-4">
-          <label className="grid gap-1.5">
-            <span className="font-medium text-muted-foreground text-sm">Nota</span>
-            <Textarea placeholder="Escribe la gestión…" />
-          </label>
-          <Button className="w-full">Guardar nota</Button>
-        </div>
-      ) : null}
-
       {GESTIONES.map((g, i) => (
         <ItemAcordeon
           abierto={abierto === i}
@@ -565,6 +612,138 @@ function PanelPropiedades({ persona }: { persona: PersonaContacto }): React.Reac
         </ItemAcordeon>
       ))}
     </PanelSeccion>
+  );
+}
+
+/* ── residencias: histórico residencial de la persona (`client_residences`) ─ */
+
+function PanelResidencias({ persona }: { persona: PersonaContacto }): React.ReactElement {
+  const [abierto, setAbierto] = useState<number | null>(0);
+  const residencias = residenciasDe(persona.rol);
+
+  return (
+    <PanelSeccion
+      accion={
+        <DrawerAlta
+          confirmar="Guardar residencia"
+          descripcion={`Nueva residencia para ${persona.nombre}`}
+          etiqueta="Agregar residencia"
+          titulo="Agregar residencia"
+        >
+          <FormularioResidencia />
+        </DrawerAlta>
+      }
+      icon={MapPin}
+      persona={persona}
+      pie={<Paginador />}
+      titulo="Residencias"
+    >
+      {residencias.map((r, i) => (
+        <ItemAcordeon
+          abierto={abierto === i}
+          cabecera={<CabeceraResidencia residencia={r} />}
+          key={`${r.direccion || r.descripcion}-${i}`}
+          onToggle={() => setAbierto((prev) => (prev === i ? null : i))}
+        >
+          <div className="flex items-center gap-1.5">
+            <Badge variant={r.esVigente ? "success" : "outline"}>
+              {r.esVigente ? "Vigente" : "Anterior"}
+            </Badge>
+            {r.enExterior ? <Badge variant="info">Exterior</Badge> : null}
+          </div>
+          {r.enExterior ? (
+            <p className="mt-2 text-sm">{r.descripcion}</p>
+          ) : (
+            <>
+              <p className="mt-2 text-sm">
+                {r.direccion}
+                <span className="text-muted-foreground">
+                  {" "}
+                  · {r.barrio}, {r.ciudad}, {r.departamento}
+                </span>
+              </p>
+              {r.descripcion ? (
+                <p className="mt-2 text-muted-foreground text-sm">
+                  Descripción: <span className="text-foreground">{r.descripcion}</span>
+                </p>
+              ) : null}
+            </>
+          )}
+        </ItemAcordeon>
+      ))}
+    </PanelSeccion>
+  );
+}
+
+/** Cabecera de la fila de residencia: ciudad (o «Exterior») + apoyo. */
+function CabeceraResidencia({ residencia }: { residencia: Residencia }): React.ReactElement {
+  return (
+    <span className="flex min-w-0 flex-1 items-baseline gap-3">
+      <span className="flex-none font-medium text-sm">
+        {residencia.enExterior ? "Exterior" : residencia.ciudad}
+      </span>
+      <span className="min-w-0 truncate text-muted-foreground text-sm">
+        {residencia.enExterior ? residencia.descripcion : residencia.direccion}
+      </span>
+    </span>
+  );
+}
+
+/** Campos de alta de residencia. «Exterior» (is_abroad) oculta la ubicación
+    nacional, que en BD queda en null; el resto es la descripción. */
+function FormularioResidencia(): React.ReactElement {
+  const [enExterior, setEnExterior] = useState(false);
+
+  return (
+    <div className="grid gap-4">
+      <label className="flex items-center justify-between gap-4" data-slot="label">
+        <span className="grid gap-0.5">
+          <span className="font-medium text-sm">Reside en el exterior</span>
+          <span className="text-muted-foreground text-sm">
+            Sin ubicación nacional; solo descripción.
+          </span>
+        </span>
+        <Switch checked={enExterior} onCheckedChange={setEnExterior} />
+      </label>
+
+      {enExterior ? null : (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="grid gap-1.5">
+              <span className="font-medium text-muted-foreground text-sm">Departamento</span>
+              <Input placeholder="Departamento" />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="font-medium text-muted-foreground text-sm">Ciudad</span>
+              <Input placeholder="Ciudad" />
+            </label>
+          </div>
+          <label className="grid gap-1.5">
+            <span className="font-medium text-muted-foreground text-sm">Barrio o vereda</span>
+            <Input placeholder="Barrio o vereda" />
+          </label>
+          <label className="grid gap-1.5">
+            <span className="font-medium text-muted-foreground text-sm">Dirección</span>
+            <Textarea placeholder="Dirección o indicaciones…" />
+          </label>
+        </>
+      )}
+
+      <label className="grid gap-1.5">
+        <span className="font-medium text-muted-foreground text-sm">Descripción</span>
+        <Textarea placeholder="Detalle de la residencia…" />
+      </label>
+
+      <label className="flex items-center justify-between gap-4" data-slot="label">
+        <span className="grid gap-0.5">
+          <span className="font-medium text-sm">Residencia vigente</span>
+          <span className="text-muted-foreground text-sm">
+            Marca esta como la residencia actual.
+          </span>
+        </span>
+        <Switch defaultChecked />
+      </label>
+    </div>
   );
 }
 

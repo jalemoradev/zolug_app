@@ -5,6 +5,7 @@ import {
   HeartPulse,
   House,
   Mail,
+  MapPin,
   MessageSquare,
   Phone,
   SquarePen,
@@ -21,7 +22,8 @@ import {
  * acciones de contacto (llamar/mensaje/correo) están ligadas a la persona
  * seleccionada en el panel izquierdo; nota/pago/recordatorio son del crédito.
  *
- * `grupo` agrupa los botones para separarlos visualmente en el footer.
+ * `zona` reparte las acciones por eje: las de la PERSONA (titular/codeudor) van
+ * fijas en el header del panel derecho; las del CRÉDITO, en el footer.
  */
 
 export type AccionKey =
@@ -32,30 +34,41 @@ export type AccionKey =
   | "pago"
   | "recordatorio"
   | "propiedades"
+  | "residencias"
   | "eps"
   | "trabajo"
   | "estado";
+
+/** Eje de la acción: cuelga de una persona del crédito, o del crédito mismo. */
+export type ZonaAccion = "persona" | "credito";
 
 export interface Accion {
   key: AccionKey;
   label: string;
   icon: LucideIcon;
-  grupo: number;
+  zona: ZonaAccion;
 }
 
 export const ACCIONES: Accion[] = [
-  { grupo: 1, icon: Phone, key: "llamar", label: "Llamar" },
-  { grupo: 2, icon: MessageSquare, key: "mensaje", label: "Mensaje" },
-  { grupo: 2, icon: Mail, key: "correo", label: "Correo" },
-  { grupo: 3, icon: SquarePen, key: "nota", label: "Nota" },
-  { grupo: 3, icon: DollarSign, key: "pago", label: "Pago" },
+  { icon: Phone, key: "llamar", label: "Llamar", zona: "persona" },
+  { icon: MessageSquare, key: "mensaje", label: "Mensaje", zona: "persona" },
+  { icon: Mail, key: "correo", label: "Correo", zona: "persona" },
+  { icon: House, key: "propiedades", label: "Propiedades", zona: "persona" },
+  { icon: MapPin, key: "residencias", label: "Residencias", zona: "persona" },
+  { icon: HeartPulse, key: "eps", label: "EPS", zona: "persona" },
+  { icon: BriefcaseBusiness, key: "trabajo", label: "Trabajo", zona: "persona" },
+  { icon: SquarePen, key: "nota", label: "Nota", zona: "credito" },
+  { icon: DollarSign, key: "pago", label: "Pago", zona: "credito" },
   /* Handshake (trato cerrado) y no campana: la campana es de las alertas. */
-  { grupo: 3, icon: Handshake, key: "recordatorio", label: "Recordatorio" },
-  { grupo: 4, icon: House, key: "propiedades", label: "Propiedades" },
-  { grupo: 4, icon: HeartPulse, key: "eps", label: "EPS" },
-  { grupo: 4, icon: BriefcaseBusiness, key: "trabajo", label: "Trabajo" },
-  { grupo: 4, icon: Tags, key: "estado", label: "Cambiar estado" },
+  { icon: Handshake, key: "recordatorio", label: "Recordatorio", zona: "credito" },
+  { icon: Tags, key: "estado", label: "Cambiar estado", zona: "credito" },
 ];
+
+/** Acciones de la persona activa (van en el header del panel derecho). */
+export const ACCIONES_PERSONA: Accion[] = ACCIONES.filter((a) => a.zona === "persona");
+
+/** Acciones del crédito (van en el footer, junto a los saldos). */
+export const ACCIONES_CREDITO: Accion[] = ACCIONES.filter((a) => a.zona === "credito");
 
 /* ── persona activa ──────────────────────────────────────────────────────── */
 
